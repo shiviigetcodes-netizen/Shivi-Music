@@ -1861,13 +1861,13 @@ private fun settingsSections(
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/justshivv/Opentune".toUri())) }
                     }, summary = "github.com/justshivv/Opentune · GPL v3", icon = Icons.Rounded.Code)
                 },
-                Entry("justshivv", "github developer creator justshivv") {
+                Entry("Shivansh Kumar", "github developer creator Shivansh Kumar") {
                     SettingRow(
-                        "justshivv",
+                        "Shivansh Kumar",
                         icon = null,
                         leading = { Artwork("https://avatars.githubusercontent.com/u/78946189?v=4", Modifier.size(28.dp), CircleShape) },
                         trailing = {
-                            IconButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/justshivv".toUri())) } }) {
+                            IconButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/Shivansh-HITK".toUri())) } }) {
                                 Icon(githubLogo, "GitHub", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         },
