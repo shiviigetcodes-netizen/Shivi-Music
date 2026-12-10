@@ -51,10 +51,10 @@ internal val GROUP_NOTES = mapOf(
  */
 internal val SETTINGS_CATEGORIES = listOf(
     SettingsCategory(
-        "account", "Account & integrations", "YouTube Music, Spotify, scrobbling, Discord and your other devices", Icons.Rounded.Person,
+        "account", "Account & integrations", "YouTube Music, Spotify, scrobbling and your other devices", Icons.Rounded.Person,
         listOf(
             "YouTube Music" to listOf("YouTube Music account", "Listen as", "Other accounts", "Add another account", "Sign out"),
-            "Connected services" to listOf("Spotify account", "Show on Discord", "Last.fm scrobbling", "ListenBrainz", "Music server"),
+            "Connected services" to listOf("Spotify account", "Last.fm scrobbling", "ListenBrainz", "Music server"),
             "Spotify" to listOf("Spotify"),
             "Other devices" to listOf("Link a device"),
         ),
@@ -143,11 +143,9 @@ internal val SETTINGS_CATEGORIES = listOf(
         ),
     ),
     SettingsCategory(
-        "about", "About", "Updates, source code and diagnostics", Icons.Rounded.Info,
+        "about", "About", "Updates and diagnostics", Icons.Rounded.Info,
         listOf(
             "Updates" to listOf("What's new", "Check for updates", "Check for updates automatically"),
-            "Community" to listOf("OpenTune community", "Support OpenTune", "Star on GitHub", "Source code"),
-            "Developers" to listOf("Shivansh Kumar", "aerluc"),
             "Help" to listOf("Show the welcome again", "Count this phone in usage numbers", "Export diagnostics"),
         ),
     ),

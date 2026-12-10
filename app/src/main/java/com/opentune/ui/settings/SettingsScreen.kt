@@ -236,7 +236,6 @@ fun SettingsScreen(
     onOpenDownloads: () -> Unit = {},
     onOpenSpotify: () -> Unit = {},
     onOpenDevices: () -> Unit = {},
-    onOpenDiscord: () -> Unit = {},
     /** A page to open on (its key, "account" for Account & integrations); the main list when null. */
     startPage: String? = null,
 ) {
@@ -246,7 +245,7 @@ fun SettingsScreen(
     val signedIn by AccountStore.signedIn.collectAsState()
     val account by AccountStore.account.collectAsState()
     val updatePending = com.opentune.ui.components.updatePending()
-    val sections = settingsSections(onOpenEqualizer, onOpenReplay, onOpenWrapped, onSignIn, onOpenDownloads, onOpenSpotify, onOpenDevices, onOpenDiscord)
+    val sections = settingsSections(onOpenEqualizer, onOpenReplay, onOpenWrapped, onSignIn, onOpenDownloads, onOpenSpotify, onOpenDevices)
     val placed = remember(sections) { place(sections) }
     var sourcesOpen by rememberSaveable { mutableStateOf(false) }
     if (sourcesOpen) AudioAddonsSheet { sourcesOpen = false }
@@ -459,12 +458,7 @@ private fun settingsSections(
     onOpenDownloads: () -> Unit,
     onOpenSpotify: () -> Unit,
     onOpenDevices: () -> Unit,
-    onOpenDiscord: () -> Unit,
 ): List<Section> {
-    val discord by com.opentune.data.discord.DiscordRpc.account.collectAsState()
-    val discordOn by com.opentune.data.discord.DiscordRpc.enabled.collectAsState()
-    val discordStatus by com.opentune.data.discord.DiscordRpc.status.collectAsState()
-    val discordProblem by com.opentune.data.discord.DiscordRpc.problem.collectAsState()
     val signedIn by AccountStore.signedIn.collectAsState()
     val account by AccountStore.account.collectAsState()
     val accounts by AccountStore.accounts.collectAsState()
@@ -478,7 +472,6 @@ private fun settingsSections(
     var sponsorBlockDialog by remember { mutableStateOf(false) }
     var update by remember { mutableStateOf<UpdateCheck.Release?>(null) }
     var showWhatsNew by remember { mutableStateOf(false) }
-    var supportDialog by remember { mutableStateOf(false) }
     val pendingUpdate by UpdateCheck.pending.collectAsState()
     var updateBytes by remember { mutableStateOf(0L) }
     var playerStyleDialog by remember { mutableStateOf(false) }
@@ -586,7 +579,6 @@ private fun settingsSections(
         com.opentune.ui.components.WhatsNew.since(null, BuildConfig.VERSION_NAME, BuildConfig.CHANGELOG),
         BuildConfig.VERSION_NAME, onDismiss = { showWhatsNew = false },
     )
-    if (supportDialog) com.opentune.ui.components.SupportDialog(onDismiss = { supportDialog = false })
     if (followedDialog) FollowedArtistsDialog(onDismiss = { followedDialog = false })
     if (hiddenDialog) HiddenDialog(onDismiss = { hiddenDialog = false })
     if (appIconDialog) AppIconDialog { appIconDialog = false }
@@ -1714,28 +1706,6 @@ private fun settingsSections(
             ),
         ),
         Section(
-            "Discord",
-            listOfNotNull(
-                Entry("Show on Discord", "discord rich presence status listening activity profile sign out disconnect") {
-                    val who = discord
-                    ServiceRow(
-                        ServiceKind.Discord, "Discord",
-                        connectedAs = who?.let { com.opentune.i18n.Tr.f("Connected as {0}", it.name) },
-                        detail = when {
-                            who == null -> "Show the song you play on your Discord profile"
-                            !discordOn -> "Off: nothing shows on your profile"
-                            discordProblem != null -> discordProblem!!
-                            discordStatus == com.opentune.data.discord.DiscordRpc.Status.Ready -> "Showing what you play on your profile"
-                            else -> "Shows what you play on your profile while music plays"
-                        },
-                        onClick = { if (who == null) onOpenDiscord() else com.opentune.data.discord.DiscordRpc.setEnabled(!discordOn) },
-                        actions = listOf(ServiceAction("Disconnect", danger = true) { com.opentune.data.discord.DiscordRpc.signOut() }),
-                        trailing = if (who != null) { { AppSwitch(discordOn, { v -> com.opentune.data.discord.DiscordRpc.setEnabled(v) }) } } else null,
-                    )
-                },
-            ),
-        ),
-        Section(
             "Last.fm (optional)",
             listOfNotNull(
                 Entry("Last.fm scrobbling", "scrobble lastfm audioscrobbler history sign out disconnect") {
@@ -1845,44 +1815,6 @@ private fun settingsSections(
                         { v -> AppSettings.updateUi { it.copy(countUsage = v) }; com.opentune.data.Usage.consentChanged(v) },
                         summary = "Shares a random installation ID, app version, active dates and daily play totals. No hardware ID, account or song names. Reinstalls get a new ID; updates keep it.",
                         icon = Icons.Rounded.Info,
-                    )
-                },
-                Entry("OpenTune community", "github discord community addons developer") { CommunityBanner() },
-                Entry("Support OpenTune", "donate upi pay money tip support developer") {
-                    NavRow("Support OpenTune", { supportDialog = true }, summary = "A small thank-you helps keep OpenTune going", icon = Icons.Rounded.Favorite)
-                },
-                Entry("Star on GitHub", "star github rate like") {
-                    NavRow("Star on GitHub", {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, com.opentune.ui.components.Support.REPO.toUri())) }
-                    }, summary = "Helps other people find OpenTune", icon = Icons.Rounded.Star)
-                },
-                Entry("Source code", "github open source license gpl") {
-                    NavRow("Source code", {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/justshivv/Opentune".toUri())) }
-                    }, summary = "github.com/justshivv/Opentune · GPL v3", icon = Icons.Rounded.Code)
-                },
-                Entry("Shivansh Kumar", "github developer creator Shivansh Kumar") {
-                    SettingRow(
-                        "Shivansh Kumar",
-                        icon = null,
-                        leading = { Artwork("https://avatars.githubusercontent.com/u/78946189?v=4", Modifier.size(28.dp), CircleShape) },
-                        trailing = {
-                            IconButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/Shivansh-HITK".toUri())) } }) {
-                                Icon(githubLogo, "GitHub", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        },
-                    )
-                },
-                Entry("aerluc", "github developer aerluc") {
-                    SettingRow(
-                        "aerluc",
-                        icon = null,
-                        leading = { Artwork("https://avatars.githubusercontent.com/u/122277259?v=4", Modifier.size(28.dp), CircleShape) },
-                        trailing = {
-                            IconButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/aerluc".toUri())) } }) {
-                                Icon(githubLogo, "GitHub", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        },
                     )
                 },
                 Entry("Export diagnostics", "log share troubleshooting bug report") {

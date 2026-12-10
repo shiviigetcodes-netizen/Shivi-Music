@@ -197,9 +197,7 @@ fun LinkDeviceScreen(
                             "On your watch",
                             "A separate Wear OS app plays on the watch itself, over its Wi-Fi or LTE and Bluetooth headphones, with no phone needed.",
                         ) {
-                            Step(1, "Build the watch app", "It isn't in the releases yet. It's the wear folder in the source code.", last = true) {
-                                Buttons({ SheetButton("Source code", onClick = { open(SOURCE) }, icon = Icons.Rounded.Code) })
-                            }
+                            Step(1, "Build the watch app", "The watch app is built separately from the phone app.", last = true)
                         }
                     }
                 }
@@ -223,12 +221,7 @@ private fun TvSteps(
         Buttons({ SheetButton("Control the TV", onClick = onRemote, icon = Icons.Rounded.Tv, tone = SheetTone.Primary) })
     }
     DeviceCard("Android TV", "Sign the TV in with this phone's YouTube Music account. No typing with the remote.") {
-        Step(1, "Install OpenTune for TV", "A separate app made for the remote. Get OpenTune-TV from the latest release.") {
-            Buttons(
-                { SheetButton("Get the app", onClick = { open(RELEASES) }, icon = Icons.Rounded.Download) },
-                { SheetButton("Share", onClick = { share(RELEASES) }, icon = Icons.Rounded.Share) },
-            )
-        }
+        Step(1, "Install the TV app", "A separate app made for the remote.", last = false)
         Step(2, "Show the code on the TV", "On the TV, open Settings, then Account, and choose Sign in.")
         Step(3, "Scan it with this phone", "Scan it right here in OpenTune, or with the phone's own camera app, then approve on this phone.", last = true) {
             if (signedIn) {
@@ -354,5 +347,3 @@ private fun Note(icon: ImageVector, text: String) {
 }
 
 private val WEB_PLAYER get() = com.opentune.data.config.RemoteConfig.current.web
-private const val RELEASES = "https://github.com/justshivv/Opentune/releases/latest"
-private const val SOURCE = "https://github.com/justshivv/Opentune/tree/main/wear"
