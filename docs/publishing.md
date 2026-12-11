@@ -35,6 +35,21 @@ python scripts/prepare-store-package.py --commit FULL_40_CHARACTER_COMMIT_SHA
 
 The first command validates listing lengths and exports metadata under `build/store-package`. The APK and AAB commands place binaries in Gradle's normal output directories. Configure the release signing environment for signed builds.
 
+## Release a future Android update
+
+The existing optional updater reads stable releases from `justshivv/Opentune`; FCM and a separate version manifest are not needed. This checkout is `shiviigetcodes-netizen/Shivi-Music`, but its Android application ID is still `com.opentune`, and its updater and release workflow still target the upstream project's release assets and signing certificate.
+
+For updates to existing official OpenTune installs, the release steps below must run in the upstream repository with its existing signing key:
+
+1. In `app/build.gradle.kts`, set a new `versionName` and increment `versionCode` (never reuse a code). Keep `applicationId` unchanged so Android treats the APK as an update to the installed app.
+2. Add user-facing highlights to `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`. Add the full release notes to `docs/releases/<versionName>.md`; the release workflow uses that file when present.
+3. Test the changes and merge to `main`. The Release workflow builds and tests the APKs, verifies the official signing identity, creates the matching `v<versionName>` GitHub Release, and attaches processor-specific and universal APKs plus `SHA256SUMS.txt`. Alternatively, push a `v<versionName>` tag after ensuring it matches the APK's `versionName`.
+4. Confirm the workflow completed and the release is stable (not a draft or prerelease). Users with automatic checks enabled are notified at most once per version, subject to Android's notification permission; there is no startup update dialog. They can also check and install from Settings › About.
+
+Do not treat this fork's GitHub Releases as Shivi Music's update channel yet. That requires an explicit distribution decision and coordinated changes to the updater endpoints/asset naming, the website release list used by the critical-update check, and the CI certificate verification. Android also rejects an APK signed with a different key as an update to an already installed `com.opentune` app. No signing key or new package identity is assumed here. The in-app installer always hands installation to Android, which asks the user to approve it.
+
+For sending daily manually written messages, see [Daily Shivi Music notifications](./daily-notifications.md). FCM requires the Firebase Android config for `com.opentune`.
+
 ## F-Droid review still required
 
 - The app uses YouTube Music/JioSaavn and other external services (`NonFreeNet`). Optional usage counting is enabled by default and uses a random installation identifier (`Tracking`); both are disclosed in the draft metadata.

@@ -310,15 +310,22 @@ Everything OpenTune does, in detail. The short version is in the [README](../REA
   ringtone, notification sound or alarm. A downloaded song is copied to
   Ringtones/OpenTune first, since the system can't read app storage.
 - **Export and import** of settings, history, likes and playlists as JSON.
-- **Updates in the app.** OpenTune checks this repository's GitHub releases
-  every few hours: whenever the app comes to the front, hourly while it's
-  open, and twice a day in the background, with a notification when a new
-  version is out (or whenever you ask). When GitHub's API is over its
-  hourly limit, which happens often on mobile data where many phones share
-  one address, the latest release is read from the releases page instead.
-  It downloads the APK for your phone's processor, checks it against the release's SHA256SUMS and hands it to
-  Android's installer. Android only installs an update signed with the same
-  key as the installed app.
+- **Updates in the app.** OpenTune checks the upstream project's GitHub releases
+  in the background and can send one notification per new version when
+  notifications are allowed. Optional updates never open a modal at startup:
+  review an update from Settings › About › Check for updates (also marked
+  with a dot), or open the release from the notification and then review it
+  in Settings. When GitHub's API is over its hourly limit, which happens
+  often on mobile data where many phones share one address, the latest
+  release is read from the releases page instead. The app downloads the APK
+  for your phone's processor, checks it against the release's SHA256SUMS
+  and hands it to Android's installer. Android only installs an update
+  signed with the same key as the installed app.
+- **Daily announcements.** When configured, the app subscribes to the
+  `shivi_music_daily` Firebase Cloud Messaging topic. Turn off **Settings ›
+  About › Notifications** to unsubscribe. Android notification permission
+  still applies, and delivery depends on the device's Google Play services
+  and network availability.
 
 ## Look and feel
 

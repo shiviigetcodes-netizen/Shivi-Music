@@ -2,7 +2,10 @@ package com.opentune.ui.welcome
 
 import com.opentune.data.ExploreFeed
 import com.opentune.data.model.ArtistPage
+import com.opentune.data.model.BrowseItem
+import com.opentune.data.model.BrowseType
 import com.opentune.data.model.HomeShelf
+import com.opentune.data.model.SearchResult
 import com.opentune.data.model.ShelfItem
 import com.opentune.data.model.Song
 import org.junit.Assert.assertEquals
@@ -57,5 +60,22 @@ class ArtistChainTest {
 
     @Test fun growPutsThemAtTheEndWhenThePickIsGone() {
         assertEquals(listOf("1", "x"), ArtistChain.grow(listOf(a("1")), "gone", listOf(a("x"))).map { it.browseId })
+    }
+
+    @Test fun searchKeepsOnlyNamedUniqueArtistsWithUsableImages() {
+        fun result(id: String, name: String, type: BrowseType = BrowseType.ARTIST, image: String? = "https://img/$id") =
+            SearchResult.Browse(BrowseItem(id, name, "", image, type))
+
+        assertEquals(
+            listOf(ExploreFeed.Artist("UCa", "Ana", "https://img/UCa")),
+            ArtistChain.fromSearch(
+                listOf(
+                    result("UCa", "Ana", image = ""),
+                    result("UCa", "Ana (duplicate)"),
+                    result("VLplaylist", "Not an artist", BrowseType.PLAYLIST),
+                    result("UCblank", ""),
+                ),
+            ),
+        )
     }
 }

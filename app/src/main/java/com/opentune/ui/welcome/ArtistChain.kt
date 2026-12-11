@@ -3,10 +3,13 @@ package com.opentune.ui.welcome
 import com.opentune.data.ExploreFeed
 import com.opentune.data.MusicRepository
 import com.opentune.data.model.ArtistPage
+import com.opentune.data.model.BrowseType
+import com.opentune.data.model.SearchResult
 import com.opentune.data.model.ShelfItem
 import com.opentune.data.model.Song
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 
 /**
@@ -37,13 +40,42 @@ internal object ArtistChain {
         val withPhotos = coroutineScope {
             heard.map { (id, name) ->
                 async {
-                    val photo = runCatching { MusicRepository.artist(id).thumbnailUrl }.getOrNull()
+                    val photo = try {
+                        MusicRepository.artist(id).thumbnailUrl
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null
+                    }
                     ExploreFeed.Artist(id, name, photo)
                 }
             }.awaitAll()
         }
         return onPage + withPhotos
     }
+
+    /** Search can repeat IDs; keep unique, displayable cards and prefer a usable portrait. */
+    fun uniqueArtists(artists: List<ExploreFeed.Artist>): List<ExploreFeed.Artist> {
+        val unique = linkedMapOf<String, ExploreFeed.Artist>()
+        artists.forEach { artist ->
+            if (artist.browseId.isBlank() || artist.name.isBlank()) return@forEach
+            val image = artist.thumbnailUrl?.takeIf(String::isNotBlank)
+            val existing = unique[artist.browseId]
+            unique[artist.browseId] = when {
+                existing == null -> artist.copy(thumbnailUrl = image)
+                existing.thumbnailUrl.isNullOrBlank() && image != null -> existing.copy(thumbnailUrl = image)
+                else -> existing
+            }
+        }
+        return unique.values.toList()
+    }
+
+    fun fromSearch(results: List<SearchResult>): List<ExploreFeed.Artist> =
+        uniqueArtists(results.mapNotNull { result ->
+            val item = (result as? SearchResult.Browse)?.item
+                ?.takeIf { it.type == BrowseType.ARTIST && it.browseId.startsWith("UC") } ?: return@mapNotNull null
+            ExploreFeed.Artist(item.browseId, item.title, item.thumbnailUrl?.takeIf(String::isNotBlank))
+        })
 
     /**
      * Other artists on [page]: rows of nothing but artists first (that's
@@ -52,10 +84,9 @@ internal object ArtistChain {
     fun similar(page: ArtistPage, self: String): List<ExploreFeed.Artist> {
         fun ShelfItem.isArtist() = videoId == null && browseId?.startsWith("UC") == true
         val (rows, rest) = page.sections.partition { s -> s.items.isNotEmpty() && s.items.all { it.isArtist() } }
-        return (rows + rest).flatMap { it.items }
+        return uniqueArtists((rows + rest).flatMap { it.items }
             .filter { it.isArtist() && it.browseId != self }
-            .distinctBy { it.browseId }
-            .map { ExploreFeed.Artist(it.browseId!!, it.title, it.thumbnailUrl) }
+            .map { ExploreFeed.Artist(it.browseId!!, it.title, it.thumbnailUrl?.takeIf(String::isNotBlank)) })
     }
 
     /** Artists credited in a radio other than [self], as id and name, the most heard first. */

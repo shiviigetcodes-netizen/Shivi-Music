@@ -534,6 +534,8 @@ data class InterfaceSettings(
     val hapticStrength: Float = 0.6f,
     /** Look for a new release once a day when the app opens. */
     val checkForUpdates: Boolean = true,
+    /** Receive Shivi Music announcements; users can turn these off in Settings. */
+    val dailyMessages: Boolean = true,
     /** Add this phone to the app's anonymous usage counts (see Usage). */
     val countUsage: Boolean = true,
     /** How the glass of the dock, buttons and bars looks. */

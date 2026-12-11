@@ -508,6 +508,11 @@ private fun settingsSections(
     if (listenAsOpen) ListenAsSheet(onDismiss = { listenAsOpen = false })
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val dailyMessagesConfigured = remember { com.opentune.data.DailyMessages.isConfigured(context) }
+    var dailyNotificationsAllowed by remember { mutableStateOf(com.opentune.data.releases.NewReleases.canNotify(context)) }
+    val askForDailyNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        dailyNotificationsAllowed = granted
+    }
     LaunchedEffect(update) { updateBytes = withContext(Dispatchers.IO) { Updater.cachedBytes(context) } }
     val theme by AppSettings.theme.collectAsState()
     val pb by AppSettings.playback.collectAsState()
@@ -1788,6 +1793,41 @@ private fun settingsSections(
                 Entry("What's new", "release notes changelog version highlights") {
                     NavRow("What's new", { showWhatsNew = true }, summary = com.opentune.i18n.Tr.f("Highlights and improvements in {0}", BuildConfig.VERSION_NAME), icon = Icons.Rounded.SystemUpdate)
                 },
+                Entry("Daily Shivi Music messages", "daily announcements notifications FCM") {
+                    Column {
+                        ToggleRow(
+                            "Daily Shivi Music messages",
+                            ui.dailyMessages,
+                            { enabled -> com.opentune.data.DailyMessages.setEnabled(context, enabled) },
+                            summary = if (dailyMessagesConfigured) {
+                                "Receive messages sent by the developer. Turn this off any time."
+                            } else {
+                                "Firebase is not configured yet. Add app/google-services.json to enable messages."
+                            },
+                            icon = Icons.Rounded.NotificationsActive,
+                        )
+                        if (ui.dailyMessages && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !dailyNotificationsAllowed) {
+                            androidx.compose.material3.TextButton(
+                                onClick = { askForDailyNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS) },
+                                modifier = Modifier.padding(start = 68.dp),
+                            ) { Text("Allow notifications") }
+                        }
+                    }
+                },
+                Entry("Developer information", "Shivansh GitHub profile") {
+                    SettingRow("Developer", summary = "Shivansh", icon = Icons.Rounded.Person)
+                    RowDivider()
+                    SettingRow(
+                        "GitHub",
+                        summary = "Shivansh-HITK",
+                        icon = Icons.Rounded.Code,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/Shivansh-HITK".toUri()))
+                            }.onFailure { message = "Couldn't open GitHub: ${it.message ?: "No browser available"}" }
+                        },
+                    )
+                },
                 Entry("Show the welcome again", "welcome onboarding first run start intro pick artists setup") {
                     NavRow("Show the welcome again", { com.opentune.data.Welcome.showAgain() }, summary = "Pick artists, choose a look and sign in, as on the first start", icon = Icons.Rounded.WavingHand)
                 },
@@ -1806,7 +1846,7 @@ private fun settingsSections(
                     }, summary = pendingUpdate?.let { com.opentune.i18n.Tr.f("OpenTune {0} is ready to install. You have {1}.", it.version, BuildConfig.VERSION_NAME) } ?: com.opentune.i18n.Tr.f("Current version: {0}", BuildConfig.VERSION_NAME), icon = Icons.Rounded.SystemUpdate, dot = pendingUpdate != null)
                 },
                 Entry("Check for updates automatically", "update new version release auto") {
-                    ToggleRow("Check for updates automatically", ui.checkForUpdates, { v -> AppSettings.updateUi { it.copy(checkForUpdates = v) }; com.opentune.data.UpdateCheck.schedule(context) }, summary = "Looks for a new release on GitHub every few hours, in the background too, and offers to install it", icon = Icons.Rounded.SystemUpdate)
+                    ToggleRow("Check for updates automatically", ui.checkForUpdates, { v -> AppSettings.updateUi { it.copy(checkForUpdates = v) }; com.opentune.data.UpdateCheck.schedule(context) }, summary = "Checks GitHub releases in the background and sends one notification per new version when notifications are allowed. Open Settings to review and install it.", icon = Icons.Rounded.SystemUpdate)
                 },
                 Entry("Count this phone in usage numbers", "anonymous usage statistics analytics counter privacy telemetry") {
                     ToggleRow(

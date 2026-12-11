@@ -182,38 +182,22 @@ fun AppRoot(vm: PlayerViewModel) {
         }
     }
 
-    // A newer release on GitHub, offered with an Update button. Checked each
-    // time the app comes to the front and periodically while it stays there (the
-    // check itself goes online at most every few hours), since a music app
-    // is rarely started afresh.
+    // Keep the available version current without interrupting playback or
+    // opening a dialog; installation remains a deliberate action in Settings.
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    var update by remember { mutableStateOf<com.opentune.data.UpdateCheck.Release?>(null) }
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             com.opentune.data.Usage.active()
             while (true) {
-                if (com.opentune.data.settings.AppSettings.ui.value.checkForUpdates && update == null) {
-                    update = com.opentune.data.UpdateCheck.checkIfDue(appContext)
+                if (com.opentune.data.settings.AppSettings.ui.value.checkForUpdates) {
+                    com.opentune.data.UpdateCheck.checkIfDue(appContext)
                 }
                 com.opentune.data.config.RemoteConfig.refresh()
                 com.opentune.data.addons.AddonRefresh.refresh()
                 kotlinx.coroutines.delay(5 * 60 * 1000L)
             }
         }
-    }
-    // After an update, once: what's changed.
-    var whatsNew by remember { mutableStateOf<List<Pair<String, List<com.opentune.ui.components.WhatsNew.Note>>>>(emptyList()) }
-    LaunchedEffect(Unit) { whatsNew = com.opentune.ui.components.WhatsNew.due(appContext, com.opentune.BuildConfig.VERSION_NAME) }
-    if (whatsNew.isNotEmpty() && update == null) {
-        com.opentune.ui.components.WhatsNewSheet(whatsNew, com.opentune.BuildConfig.VERSION_NAME, onDismiss = { whatsNew = emptyList() })
-    }
-    update?.let { r ->
-        com.opentune.ui.settings.UpdateDialog(
-            r,
-            onDismiss = { update = null },
-            onNotNow = { shown -> com.opentune.data.UpdateCheck.skip(appContext, shown.version); update = null },
-        )
     }
 
     val entry by nav.currentBackStackEntryAsState()

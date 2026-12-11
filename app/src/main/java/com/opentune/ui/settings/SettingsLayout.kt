@@ -146,7 +146,9 @@ internal val SETTINGS_CATEGORIES = listOf(
         "about", "About", "Updates and diagnostics", Icons.Rounded.Info,
         listOf(
             "Updates" to listOf("What's new", "Check for updates", "Check for updates automatically"),
+            "Notifications" to listOf("Daily Shivi Music messages"),
             "Help" to listOf("Show the welcome again", "Count this phone in usage numbers", "Export diagnostics"),
+            "Developer" to listOf("Developer information"),
         ),
     ),
 )

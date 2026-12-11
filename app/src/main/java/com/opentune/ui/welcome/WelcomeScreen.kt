@@ -106,9 +106,7 @@ import com.opentune.data.ExploreFeed
 import com.opentune.data.MusicRepository
 import com.opentune.data.Welcome
 import com.opentune.data.account.AccountStore
-import com.opentune.data.model.BrowseType
 import com.opentune.data.model.SearchFilter
-import com.opentune.data.model.SearchResult
 import com.opentune.data.model.Song
 import com.opentune.data.model.artworkAt
 import com.opentune.data.releases.NewReleases
@@ -448,20 +446,33 @@ private fun ArtistsStep(
     LaunchedEffect(attempt, ready) {
         if (grid.isNotEmpty() || !ready) return@LaunchedEffect
         failed = false
-        val popular = runCatching { loadPopular() }.getOrDefault(emptyList())
-        if (grid.isEmpty()) grid.addAll(picks.filter { p -> popular.none { it.browseId == p.browseId } } + popular)
-        failed = grid.isEmpty()
+        try {
+            grid.addAll(ArtistChain.uniqueArtists(picks.toList() + loadPopular()))
+            failed = grid.isEmpty()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            grid.addAll(ArtistChain.uniqueArtists(picks.toList()))
+            failed = grid.isEmpty()
+        }
     }
     var results by remember { mutableStateOf<List<ExploreFeed.Artist>?>(null) }
-    LaunchedEffect(query) {
+    var searchFailed by remember { mutableStateOf(false) }
+    var searchRetry by remember { mutableIntStateOf(0) }
+    LaunchedEffect(query, searchRetry) {
         val q = query.trim()
-        if (q.isEmpty()) { results = null; return@LaunchedEffect }
+        results = null
+        searchFailed = false
+        if (q.isEmpty()) return@LaunchedEffect
         delay(350)
-        results = runCatching {
-            MusicRepository.search(q, SearchFilter.ARTISTS)
-                .mapNotNull { (it as? SearchResult.Browse)?.item?.takeIf { b -> b.type == BrowseType.ARTIST } }
-                .map { ExploreFeed.Artist(it.browseId, it.title, it.thumbnailUrl) }
-        }.getOrDefault(emptyList())
+        try {
+            results = ArtistChain.fromSearch(MusicRepository.search(q, SearchFilter.ARTISTS))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            results = emptyList()
+            searchFailed = true
+        }
     }
     val haptics = rememberHaptics()
     val searching = query.isNotBlank()
@@ -522,11 +533,16 @@ private fun ArtistsStep(
                 shown.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
                     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            if (searching) com.opentune.i18n.Tr.f("No artists found for \"{0}\".", query.trim()) else "Couldn't load popular artists. Search for any artist above.",
+                            when {
+                                searching && searchFailed -> "Couldn't search for artists. Check your connection and try again."
+                                searching -> com.opentune.i18n.Tr.f("No artists found for \"{0}\".", query.trim())
+                                else -> "Couldn't load popular artists. Search for any artist above."
+                            },
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
+                        if (searching && searchFailed) TextButton(onClick = { searchRetry++ }) { Text("Try again") }
                         if (!searching) TextButton(onClick = { attempt++ }) { Text("Try again") }
                     }
                 }
