@@ -56,8 +56,6 @@ class AccountPageTest {
         val list = compose.onNode(hasScrollToNodeAction())
         list.performScrollToNode(hasText("Connected services", ignoreCase = true))
         list.performScrollToNode(hasText("Music server"))
-        // The old separate Disconnect rows are gone; disconnecting is on each service's own row.
-        compose.onAllNodesWithText("Disconnect Discord").assertCountEquals(0)
         list.performScrollToNode(hasText("Link a device"))
         compose.onAllNodesWithText("Spotify Canvas").assertCountEquals(0)
         compose.onAllNodesWithText("Connect Spotify in Account first").assertCountEquals(0)

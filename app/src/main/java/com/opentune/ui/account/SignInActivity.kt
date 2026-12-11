@@ -1,6 +1,5 @@
 package com.opentune.ui.account
 
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,15 +21,13 @@ class SignInActivity : ComponentActivity() {
             val theme by AppSettings.theme.collectAsState()
             OpenTuneTheme(theme) {
                 SystemBars(MaterialTheme.colorScheme.background)
-                if (intent.getBooleanExtra(DISCORD, false)) DiscordLoginScreen(onDone = { finish() })
-                else LoginScreen(onDone = { finish() })
+                LoginScreen(onDone = { finish() })
             }
         }
     }
 
     companion object {
-        private const val DISCORD = "discord"
-        fun intent(context: Context, discord: Boolean = false): Intent =
-            Intent(context, SignInActivity::class.java).putExtra(DISCORD, discord)
+        fun intent(context: android.content.Context): Intent =
+            Intent(context, SignInActivity::class.java)
     }
 }

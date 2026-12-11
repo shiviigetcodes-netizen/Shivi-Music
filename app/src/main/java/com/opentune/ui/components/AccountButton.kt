@@ -34,23 +34,19 @@ fun AccountButton(
     @Suppress("NAME_SHADOWING")
     val onClick: () -> Unit = if (menu != null) ({ menuOpen = true }) else onClick
     if (plain) {
-        WithUpdateDot {
-            androidx.compose.foundation.layout.Box(
-                Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "Settings", role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
-                contentAlignment = androidx.compose.ui.Alignment.Center,
-            ) {
-                val photo = account?.thumbnailUrl
-                if (photo != null) Artwork(photo, Modifier.size(40.dp), CircleShape)
-                else Icon(Icons.Rounded.Settings, "Settings", Modifier.size(24.dp))
-            }
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "Settings", role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            val photo = account?.thumbnailUrl
+            if (photo != null) Artwork(photo, Modifier.size(40.dp), CircleShape)
+            else Icon(Icons.Rounded.Settings, "Settings", Modifier.size(24.dp))
         }
         return
     }
-    WithUpdateDot {
-        GlassIconButton(Icons.Rounded.Settings, "Settings", onClick) {
-            val photo = account?.thumbnailUrl
-            if (photo != null) Artwork(photo, Modifier.size(44.dp), CircleShape)
-            else Icon(Icons.Rounded.Settings, "Settings", Modifier.size(26.dp))
-        }
+    GlassIconButton(Icons.Rounded.Settings, "Settings", onClick) {
+        val photo = account?.thumbnailUrl
+        if (photo != null) Artwork(photo, Modifier.size(44.dp), CircleShape)
+        else Icon(Icons.Rounded.Settings, "Settings", Modifier.size(26.dp))
     }
 }

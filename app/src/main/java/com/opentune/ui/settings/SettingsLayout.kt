@@ -39,7 +39,7 @@ internal val MAIN_PAGE_ONLY = setOf("Audio sources")
 /** A short line under a subsection's card, saying what it's for. */
 internal val GROUP_NOTES = mapOf(
     "YouTube Music" to "A Google account can have Personal and Brand profiles. Each has its own library, likes and history.",
-    "Connected services" to "Each one is optional. Spotify brings over your playlists; songs still play through OpenTune's own sources.",
+    "Connected services" to "Each one is optional. Spotify brings over your playlists; songs still play through the app's own sources.",
 )
 
 /**
@@ -143,9 +143,9 @@ internal val SETTINGS_CATEGORIES = listOf(
         ),
     ),
     SettingsCategory(
-        "about", "About", "Updates and diagnostics", Icons.Rounded.Info,
+        "about", "About", "App information, notifications and diagnostics", Icons.Rounded.Info,
         listOf(
-            "Updates" to listOf("What's new", "Check for updates", "Check for updates automatically"),
+            "App information" to listOf("App information"),
             "Notifications" to listOf("Daily Shivi Music messages"),
             "Help" to listOf("Show the welcome again", "Count this phone in usage numbers", "Export diagnostics"),
             "Developer" to listOf("Developer information"),
@@ -177,7 +177,6 @@ internal val SECTION_HOME = mapOf(
     "Your data" to "data",
     "Your music server" to "account",
     "Last.fm (optional)" to "account",
-    "Discord" to "account",
     "ListenBrainz (optional)" to "account",
     "Import" to "library",
     "Miscellaneous" to "player",

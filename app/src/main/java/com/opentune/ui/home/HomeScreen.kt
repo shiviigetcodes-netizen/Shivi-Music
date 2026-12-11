@@ -366,35 +366,41 @@ fun HomeScreen(
                 Column(
                     Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
                         .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         Box(
-                            Modifier.size(34.dp).clip(CircleShape)
+                            Modifier.size(38.dp).clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 Icons.Rounded.GraphicEq,
                                 contentDescription = null,
-                                modifier = Modifier.size(19.dp),
+                                modifier = Modifier.size(21.dp),
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
-                        Column {
-                            Text(
-                                "Shivi Music",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                letterSpacing = (-0.35).sp,
-                            )
-                            Text(
-                                "Developed by Shivansh",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Shivi Music",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            letterSpacing = (-0.35).sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                        Text(
+                            "Developed by Shivansh",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
                     }
+                    Spacer(Modifier.height(12.dp))
                     // The greeting sits right over the name, the buttons beside the pair.
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -415,16 +421,14 @@ fun HomeScreen(
                         if (onRecognize != null) {
                             GlassIconButton(Icons.Rounded.GraphicEq, "Name a song playing nearby", onRecognize, size = 48.dp)
                         }
-                        com.opentune.ui.components.WithUpdateDot {
-                            // The account menu (switch, add, manage, Settings) where the shell provides it.
-                            val menu = com.opentune.ui.components.LocalAccountMenu.current
-                            var menuOpen by remember { mutableStateOf(false) }
-                            if (menuOpen && menu != null) com.opentune.ui.components.AccountMenu(menu, onDismiss = { menuOpen = false })
-                            GlassIconButton(Icons.Rounded.Person, "Account and settings", if (menu != null) ({ menuOpen = true }) else onOpenSettings, size = 48.dp) {
-                                val photo = account?.thumbnailUrl
-                                if (photo != null) Artwork(photo, Modifier.size(48.dp), CircleShape)
-                                else Icon(Icons.Rounded.Person, "Account and settings", Modifier.size(24.dp))
-                            }
+                        // The account menu (switch, add, manage, Settings) where the shell provides it.
+                        val menu = com.opentune.ui.components.LocalAccountMenu.current
+                        var menuOpen by remember { mutableStateOf(false) }
+                        if (menuOpen && menu != null) com.opentune.ui.components.AccountMenu(menu, onDismiss = { menuOpen = false })
+                        GlassIconButton(Icons.Rounded.Person, "Account and settings", if (menu != null) ({ menuOpen = true }) else onOpenSettings, size = 48.dp) {
+                            val photo = account?.thumbnailUrl
+                            if (photo != null) Artwork(photo, Modifier.size(48.dp), CircleShape)
+                            else Icon(Icons.Rounded.Person, "Account and settings", Modifier.size(24.dp))
                         }
                     }
                 }
@@ -478,8 +482,8 @@ fun HomeScreen(
                             title = runtime.title("spotify-mixes", "Made for you on Spotify"), onPlay = { com.opentune.data.reco.HomeEngagement.record("spotify") })
                     }
                     id == "community" -> item(key = "featured-playlists") {
-                        HomeShelfView(HomeShelf(runtime.title("featured-playlists", "From the community"), runtime.playlists.map {
-                            ShelfItem(it.title, "OpenTune picks", it.artwork, null, it.browseId)
+                        HomeShelfView(HomeShelf(com.opentune.i18n.Tr.t("Featured playlists"), runtime.playlists.map {
+                            ShelfItem(it.title, "Shivi Music picks", it.artwork, null, it.browseId)
                         }), { item -> com.opentune.data.reco.HomeEngagement.record("community"); onItemClick(item) },
                             songRows = false, covers = covers, coverKey = "featured-playlists", action = {
                             // Closed until a playlist is added that wasn't there now.

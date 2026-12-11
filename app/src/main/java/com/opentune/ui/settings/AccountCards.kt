@@ -58,7 +58,6 @@ internal fun ServiceMark(kind: ServiceKind, size: androidx.compose.ui.unit.Dp = 
     when (kind) {
         ServiceKind.YouTubeMusic -> Image(painterResource(R.drawable.ic_youtube_music), "YouTube Music", Modifier.size(size))
         ServiceKind.Spotify -> Image(painterResource(R.drawable.ic_spotify), "Spotify", Modifier.size(size))
-        ServiceKind.Discord -> Image(painterResource(R.drawable.ic_discord), "Discord", Modifier.size(size))
         ServiceKind.LastFm -> Monogram("fm", Color(0xFFD51007), Color.White, size)
         ServiceKind.ListenBrainz -> Monogram("LB", Color(0xFFEB743B), Color(0xFF353070), size)
         ServiceKind.Server -> IconMark(Icons.Rounded.Dns, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, size)
@@ -66,7 +65,7 @@ internal fun ServiceMark(kind: ServiceKind, size: androidx.compose.ui.unit.Dp = 
     }
 }
 
-internal enum class ServiceKind { YouTubeMusic, Spotify, Discord, LastFm, ListenBrainz, Server, Devices }
+internal enum class ServiceKind { YouTubeMusic, Spotify, LastFm, ListenBrainz, Server, Devices }
 
 @Composable
 private fun Monogram(text: String, background: Color, foreground: Color, size: androidx.compose.ui.unit.Dp) {
@@ -152,7 +151,7 @@ internal fun ServiceRow(
     onClick: () -> Unit,
     actions: List<ServiceAction> = emptyList(),
     enabled: Boolean = true,
-    /** Replaces the Connect button or arrow: Discord's on/off switch. */
+    /** Replaces the Connect button or arrow with a service-specific control. */
     trailing: (@Composable () -> Unit)? = null,
     /** Off where tapping a connected row does something other than open a page. */
     chevron: Boolean = true,
